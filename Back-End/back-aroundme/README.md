@@ -31,6 +31,20 @@
 $ npm install
 ```
 
+Copy `.env.example` to `.env` and set your MongoDB connection string and JWT
+secret:
+
+```bash
+$ cp .env.example .env
+```
+
+The auth endpoints are:
+
+- `POST /auth/register` with `{ "email", "userName", "password" }`
+- `POST /auth/login` with `{ "email", "password" }`
+
+Both endpoints return an `access_token` and the registered user's public fields.
+
 ## Compile and run the project
 
 ```bash
