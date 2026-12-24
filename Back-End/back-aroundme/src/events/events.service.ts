@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { InjectModel } from '@nestjs/mongoose';
@@ -11,6 +11,16 @@ export class EventsService {
   ) {}
 
   create(createEventDto: CreateEventDto) {
+    const eventDate = new Date(createEventDto.date);
+
+    if (Number.isNaN(eventDate.getTime())) {
+      throw new BadRequestException('Event date must be a valid date');
+    }
+
+    if (eventDate.getTime() < Date.now()) {
+      throw new BadRequestException('Event date cannot be in the past');
+    }
+
     return this.eventModel.create(createEventDto);
   }
 
@@ -23,7 +33,7 @@ export class EventsService {
   }
 
   update(id: number, updateEventDto: UpdateEventDto) {
-    return `This action updates a #${id} event`;
+    return this.eventModel.findByIdAndUpdate(id, updateEventDto, { new: true });
   }
 
   remove(id: number) {

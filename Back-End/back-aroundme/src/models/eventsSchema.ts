@@ -11,7 +11,7 @@ export class Event {
   name!: string;
   @Prop({})
   description!: string;
-  @Prop({})
+  @Prop({ required: true, expires: '100d' })
   date!: Date;
   @Prop({ required: true })
   images!: string[];
