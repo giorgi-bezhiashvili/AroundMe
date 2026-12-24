@@ -1,0 +1,90 @@
+@baseUrl = http://localhost:3000
+@email = test@example.com
+@userName = test-user
+@password = TestPassword123!
+@eventId = 1
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2YjJjZGZhMDVkY2Q3OTQ5OTdhNmI0OTEiLCJlbWFpbCI6InRlc3RAZXhhbXBsZS5jb20iLCJ1c2VyTmFtZSI6InRlc3QtdXNlciIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5ODEwMzAyNSwiZXhwIjoxNzk4MTg5NDI1fQ.dVSTchcGMRx9daKoHkTcKMu1v5DZjfu2HBwOvc1A5-w
+
+### App health check
+GET {{baseUrl}}/
+
+### Register a test user
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "userName": "{{userName}}",
+  "password": "{{password}}"
+}
+
+### Login and capture the access token
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### List all events
+GET {{baseUrl}}/events
+
+### Get one event
+GET {{baseUrl}}/events/{{eventId}}
+
+### Create an event without authentication (expected: 401)
+POST {{baseUrl}}/events
+Content-Type: application/json
+
+{
+  "location": "Tbilisi",
+  "name": "AroundMe Test Event",
+  "description": "Created from test.rest",
+  "date": "2026-12-31T18:00:00.000Z",
+  "images": ["https://example.com/event.jpg"]
+}
+
+### Create an event with the logged-in user token (expected: 403)
+POST {{baseUrl}}/events
+Authorization: Bearer {{login.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "location": "Tbilisi",
+  "name": "AroundMe Test Event",
+  "description": "Created from test.rest",
+  "date": "2026-12-31T18:00:00.000Z",
+  "images": ["https://example.com/event.jpg"]
+}
+
+### Create an event with an admin token
+# Replace @adminToken above with a JWT whose role is "admin".
+POST {{baseUrl}}/events
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "location": "Tbilisi",
+  "name": "AroundMe Test Event",
+  "description": "Created from test.rest",
+  "date": "2026-12-31T18:00:00.000Z",
+  "images": ["https://example.com/event.jpg"]
+}
+
+### Update an event
+PATCH {{baseUrl}}/events/{{eventId}}
+Content-Type: application/json
+
+{
+  "description": "Updated from test.rest"
+}
+
+### Delete an event without authentication (expected: 401)
+DELETE {{baseUrl}}/events/{{eventId}}
+
+### Delete an event with an admin token
+DELETE {{baseUrl}}/events/{{eventId}}
+Authorization: Bearer {{adminToken}}
