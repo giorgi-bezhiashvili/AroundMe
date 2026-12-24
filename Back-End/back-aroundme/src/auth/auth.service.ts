@@ -49,6 +49,7 @@ export class AuthService {
       sub: user._id.toString(),
       email: user.email,
       userName: user.userName,
+      role: user.role,
     };
 
     return {
@@ -59,6 +60,7 @@ export class AuthService {
         id: payload.sub,
         email: payload.email,
         userName: payload.userName,
+        role: payload.role,
       },
     };
   }
