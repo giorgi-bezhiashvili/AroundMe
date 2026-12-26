@@ -15,5 +15,7 @@ export class Event {
   date!: Date;
   @Prop({ required: true })
   images!: string[];
+  @Prop({ default: [] })
+  comments!: string[];
 }
 export const EventsSchema = SchemaFactory.createForClass(Event);

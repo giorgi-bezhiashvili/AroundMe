@@ -2,13 +2,34 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CommentsController } from './comments.controller';
 import { CommentsService } from './comments.service';
 
+jest.mock('@nestjs/mongoose', () => {
+  const { Inject } =
+    jest.requireActual<typeof import('@nestjs/common')>('@nestjs/common');
+  return {
+    InjectModel: (name: string) => Inject(`${name}Model`),
+    Prop: () => () => undefined,
+    Schema: () => (target: unknown) => target,
+    SchemaFactory: {
+      createForClass: () => ({}),
+    },
+  };
+});
+
 describe('CommentsController', () => {
   let controller: CommentsController;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CommentsController],
-      providers: [CommentsService],
+      providers: [
+        {
+          provide: CommentsService,
+          useValue: {
+            create: jest.fn(),
+            remove: jest.fn(),
+          },
+        },
+      ],
     }).compile();
 
     controller = module.get<CommentsController>(CommentsController);
